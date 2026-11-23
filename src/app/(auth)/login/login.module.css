@@ -41,8 +41,9 @@
   color: #416cdb;
 }
 .main {
-  max-width: 1224px;
+  max-width: none;
   margin: 20px auto 40px;
+  width: calc(100% - 2 * var(--page-gutter));
   padding: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -332,7 +333,7 @@
 }
 @media (max-width: 900px) {
   .main {
-    margin: 12px 24px 30px;
+    margin-block: 12px 30px;
   }
   .story {
     padding: 42px 30px;
@@ -362,8 +363,7 @@
     display: block;
     min-height: 0;
     margin: 0 auto;
-    padding: 25px 24px 45px;
-    max-width: 460px;
+    padding: 25px 0 45px;
   }
   .story {
     display: none;

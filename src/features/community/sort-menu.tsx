@@ -1,13 +1,17 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./sort-menu.module.css";
-import { sortOptions as options } from "./feed-sort";
+import { sortOptions as defaultOptions } from "./feed-sort";
 
 export function SortMenu({
   value,
   onChange,
+  options = defaultOptions,
+  label = "게시글 정렬",
 }: {
   value: string;
+  options?: readonly { value: string; label: string }[];
+  label?: string;
   onChange: (value: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -48,7 +52,7 @@ export function SortMenu({
         ref={trigger}
         type="button"
         className={styles.trigger}
-        aria-label={`게시글 정렬: ${options.find((option) => option.value === value)?.label}`}
+        aria-label={`${label}: ${options.find((option) => option.value === value)?.label}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -79,7 +83,7 @@ export function SortMenu({
           ref={menu}
           id={id}
           role="menu"
-          aria-label="게시글 정렬"
+          aria-label={label}
           className={styles.menu}
           onKeyDown={(event) => {
             const items = Array.from(

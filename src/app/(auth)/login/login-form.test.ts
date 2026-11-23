@@ -17,7 +17,7 @@ it("인증 설정 전에도 회원가입 정보를 입력할 수 있지만 가�
   for (const name of ["nickname", "username", "email", "password", "confirm"]) {
     expect(html).toContain(`name="${name}"`);
   }
-  expect(html.match(/<button\b[^>]*type="submit"[^>]*>/)?.[0]).toContain(
-    "disabled",
-  );
+  expect(
+    html.match(/<button\b[^>]*type="submit"[^>]*disabled[^>]*>/)?.[0],
+  ).toContain("disabled");
 });

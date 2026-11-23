@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SiteExtras } from "../components/site-extras";
 
 export const metadata: Metadata = {
   title: "BUYORNOT",
@@ -11,7 +12,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteExtras />
+      </body>
     </html>
   );
 }

@@ -109,13 +109,13 @@ describe("홈과 커뮤니티 연결", () => {
       html.indexOf("선택은 생각보다 쉽지 않으니까요."),
     );
   });
-  it("커뮤니티 로고는 홈으로, Community 메뉴는 피드로 이동한다", () => {
+  it("커뮤니티 로고는 홈으로, 살말 커뮤니티 메뉴는 피드로 이동한다", () => {
     const html = renderToStaticMarkup(createElement(Community));
     expect(html).toMatch(
       /<a\b(?=[^>]*href="\/")(?=[^>]*aria-label="Buy or Not 홈")[^>]*>/,
     );
     expect(html).toMatch(
-      /<a\b(?=[^>]*href="\/community")(?=[^>]*aria-current="page")[^>]*>Community/,
+      /<a\b(?=[^>]*href="\/community")(?=[^>]*aria-current="page")[^>]*>살말 커뮤니티/,
     );
   });
 });

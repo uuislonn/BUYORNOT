@@ -22,6 +22,8 @@ export interface Product {
   brand: string;
   image: string;
   price: number;
+  originalPrice?: number | null;
+  discountRate?: number | null;
   currency: "KRW";
 }
 export interface Post {
@@ -33,6 +35,7 @@ export interface Post {
   concern: string;
   visibility: Visibility;
   bodyProfile: BodyProfile;
+  tags?: string[];
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
@@ -50,9 +53,21 @@ export interface PostInput {
   concern: string;
   visibility: Visibility;
   bodyProfile: BodyProfile;
+  tags?: string[];
 }
 export interface Viewer {
   id: string;
   nickname: string;
 }
 export type Result<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export type CommentTarget =
+  | { kind: "community"; postId: string }
+  | { kind: "curation"; roomId: string; postId: string };
+
+export type DiscussionComment = {
+  id: string;
+  nickname: string;
+  body: string;
+  createdAt: string;
+};

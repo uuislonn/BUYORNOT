@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { SiteHeader } from "../../../components/site-header";
 import { submitAuth, kakaoLogin, checkUsername } from "../actions";
 import { usernameError, type UsernameResult } from "../../../lib/auth/username";
 import s from "./login.module.css";
@@ -50,11 +51,7 @@ export function LoginForm({
   };
   return (
     <div className={s.page}>
-      <header className={s.header}>
-        <Link href="/" className={s.logo} aria-label="BUYORNOT 홈">
-          <span>Buy or Not</span>
-        </Link>
-      </header>
+      <SiteHeader />
       <main className={s.main}>
         <aside className={s.story}>
           <p className={s.eyebrow}>LESS GUESSING. BETTER CHOICES.</p>
@@ -75,7 +72,7 @@ export function LoginForm({
             <strong>
               BUY <i>or</i> NOT?
             </strong>
-            <span className={s.answer}>같이 골라볼까요? ↗</span>
+            <span className={s.answer}>같이 골라볼까요?</span>
           </div>
           <p className={s.caption}>YOUR TASTE, YOUR CHOICE.</p>
         </aside>
@@ -314,7 +311,7 @@ export function LoginForm({
               {mode === "login" ? (
                 <>
                   아직 회원이 아니신가요?{" "}
-                  <Link href="/signup">이메일로 가입하기 ↗</Link>
+                  <Link href="/signup">이메일로 가입하기</Link>
                 </>
               ) : (
                 <Link href="/login">로그인으로 돌아가기 →</Link>
@@ -328,9 +325,6 @@ export function LoginForm({
           </div>
         </div>
       </main>
-      <footer className={s.footer}>
-        © BUYORNOT <span>좋아하는 것을, 더 나답게.</span>
-      </footer>
     </div>
   );
 }
