@@ -61,16 +61,15 @@ export function ProductFolder({ className }: { className: string }) {
             <image href="/home/folder/shoe.png" width="1154" height="1425" />
           </svg>
         </g>
-        <svg
-          x="460"
-          y="840"
-          width="1940"
-          height="1280"
-          viewBox="76 73 2445 1615"
-          overflow="visible"
-        >
-          <image href="/home/folder/front.png" width="2611" height="1781" />
-        </svg>
+        <image
+          className={styles.front}
+          href="/home/folder/front.png"
+          x="387"
+          y="763"
+          width="2110"
+          height="1450"
+          preserveAspectRatio="none"
+        />
       </svg>
     </button>
   );

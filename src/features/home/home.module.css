@@ -1,7 +1,6 @@
 .home {
   color: #0a0a0a;
   background: #fff;
-  font-family: "Pretendard", Arial, "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -43,7 +42,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .hero {
-  height: calc(100svh - var(--home-header-height, 64px));
+  height: calc(100svh - var(--home-header-height, 73px));
   display: flex;
   flex-direction: column;
   padding-top: clamp(24px, 8svh, 84px);
@@ -85,7 +84,7 @@
   margin: 0 auto;
   padding: clamp(48px, 7svh, 80px) 0 clamp(40px, 6svh, 72px);
   min-height: 0;
-  scroll-margin-top: var(--home-header-height, 64px);
+  scroll-margin-top: var(--home-header-height, 73px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 48px;
@@ -247,14 +246,6 @@
   word-break: keep-all;
   position: relative;
 }
-.featureHeading sup {
-  display: inline-block;
-  font-size: 14px;
-  font-weight: 700;
-  vertical-align: top;
-  letter-spacing: 0;
-  margin: 6px 18px 0 0;
-}
 .featureHeading p {
   margin-top: 24px;
   font-size: clamp(17px, 1.53vw, 23px);
@@ -278,8 +269,12 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.panorama img,
+.cardImage img {
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+.panorama:hover img,
 .cards li:hover .cardImage img {
   transform: scale(1.035);
 }
@@ -306,18 +301,36 @@
   color: #fff;
 }
 .visitPanel {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   padding: 85px max(45px, 8vw);
-  background: #292b2a;
 }
-.visitPanel + .visitPanel {
-  background: #111313;
+.visitPanel::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(0 0 0 / 28%), rgb(0 0 0 / 28%)), var(--visit-background);
+  background-position: center;
+  background-size: cover;
+  filter: blur(5px);
+}
+.communityPanel {
+  --visit-background: url("/home/story/community-cobalt-gradient.png");
+  background-color: #070b20;
+}
+.curationPanel {
+  --visit-background: url("/home/story/curation-panel.png");
+  background-color: #220d20;
 }
 .visitEyebrow {
-  color: #b9bdbc;
+  color: #fff;
   font-size: 13px;
   letter-spacing: 0.06em;
   margin-bottom: 24px !important;
@@ -365,8 +378,7 @@
   color: #888;
   font-size: 12px;
 }
-.home button:focus-visible,
-.home a:focus-visible {
+.home :is(main, footer) :is(button, a):focus-visible {
   outline: 3px solid #0100fe;
   outline-offset: 5px;
 }
@@ -517,19 +529,12 @@
     line-height: 1.7;
     margin-top: 32px !important;
   }
-  .panorama {
-    aspect-ratio: 1.35;
-  }
   .features {
     padding: 80px 20px;
   }
   .featureHeading h2 {
     font-size: 30px;
     line-height: 1.25;
-  }
-  .featureHeading sup {
-    font-size: 11px;
-    margin-right: 9px;
   }
   .featureHeading p {
     font-size: 15px;
@@ -584,6 +589,7 @@
     transition: none;
   }
   .detailImage,
+  .panorama img,
   .cardImage img,
   .visitLink span {
     transition: none;
@@ -591,6 +597,7 @@
   .collage:hover .detailImage {
     transform: rotate(-3.16deg);
   }
+  .panorama:hover img,
   .cards li:hover .cardImage img {
     transform: none;
   }

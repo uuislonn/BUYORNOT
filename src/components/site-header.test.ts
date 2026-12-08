@@ -8,13 +8,18 @@ import Community from "../features/community/community";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("../features/community/actions", () => ({}));
 
-it("홈은 기존 상단바를 사용하고 커뮤니티는 새 검색을 제공한다", () => {
+it("홈과 커뮤니티에 공용 메뉴와 검색이 표시되고 홈 메뉴가 활성화된다", () => {
   const home = renderToStaticMarkup(createElement(Home));
   const community = renderToStaticMarkup(createElement(Community));
-  expect(home).toContain('href="/creators/seoa"');
-  expect(home).not.toContain('aria-label="검색 열기"');
-  expect(community).toContain('href="/creators"');
-  expect(community).toContain('aria-label="검색 열기"');
+  for (const html of [home, community]) {
+    expect(html).toContain('href="/creators"');
+    expect(html).toContain('aria-label="검색 열기"');
+    expect(html).toContain('aria-label="알림"');
+    expect(html).toContain('aria-label="모바일 주 메뉴"');
+  }
+  expect(home).toMatch(
+    /<a\b(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>/,
+  );
 });
 
 it("공통 상단바의 메뉴는 홈·큐레이션 룸·커뮤니티로 연결된다", () => {

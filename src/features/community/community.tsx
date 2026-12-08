@@ -9,23 +9,25 @@ import {
   setCommunityProductSaved,
 } from "./actions";
 import { categories, type FeedPost, type Viewer } from "./types";
-import {
-  ProductCardLayout,
-  ProductCardTags,
-} from "../../app/(creator)/_components/product-card-layout";
+import { ProductCardLayout } from "../../app/(creator)/_components/product-card-layout";
 import { CommentButton } from "../../app/(creator)/_components/comment-button";
 import { SaveHeart } from "../../app/(creator)/_components/save-heart";
-import { Discussion } from "./discussion";
+import { PostDetail } from "./post-detail";
 import { ProductImage } from "./product-image";
 import { VoteButtons } from "./vote-buttons";
 import { PostForm } from "./post-form";
 import { Modal } from "./modal";
-import { ShareButton } from "./share-button";
-import { PostOwnerMenu } from "./post-owner-menu";
 import styles from "./community.module.css";
 import { CategoryFilter } from "./category-filter";
 import { SortMenu } from "./sort-menu";
 import { compareFeedPosts, parseFeedSort, type FeedSort } from "./feed-sort";
+import {
+  luxuryFilterOptions,
+  matchesFeedCategory,
+  parseFeedCategory,
+  parseLuxuryCategory,
+  type FeedCategory,
+} from "./feed-category";
 export default function Community() {
   const router = useRouter();
   const [posts, setPosts] = useState<FeedPost[]>([]);
@@ -34,7 +36,10 @@ export default function Community() {
   const [savingIds, setSavingIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [category, setCategory] = useState("전체");
+  const [category, setCategory] = useState<FeedCategory>("전체");
+  const [luxuryCategory, setLuxuryCategory] = useState(
+    parseLuxuryCategory(null),
+  );
   const [sort, setSort] = useState<FeedSort>("latest");
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<{ url: string; post?: FeedPost } | null>(
@@ -80,10 +85,12 @@ export default function Community() {
       });
     function sync() {
       const q = new URLSearchParams(location.search);
-      setCategory(
-        categories.some((c) => c === q.get("category"))
-          ? q.get("category")!
-          : "전체",
+      const selected = parseFeedCategory(q.get("category"));
+      setCategory(selected);
+      setLuxuryCategory(
+        selected === "명품"
+          ? parseLuxuryCategory(q.get("luxuryCategory"))
+          : null,
       );
       setSort(parseFeedSort(q.get("sort")));
       const request = ++detailRequest;
@@ -136,12 +143,19 @@ export default function Community() {
       history.replaceState(null, "", url);
     }
   }
-  function filter(c: string, s: string) {
+  function filter(
+    c: FeedCategory,
+    s: FeedSort,
+    item: typeof luxuryCategory = null,
+  ) {
     setCategory(c);
-    setSort(parseFeedSort(s));
+    setLuxuryCategory(item);
+    setSort(s);
     const url = new URL(location.href);
     if (c === "전체") url.searchParams.delete("category");
     else url.searchParams.set("category", c);
+    if (item) url.searchParams.set("luxuryCategory", item);
+    else url.searchParams.delete("luxuryCategory");
     if (s === "latest") url.searchParams.delete("sort");
     else url.searchParams.set("sort", s);
     history.pushState(null, "", url);
@@ -203,7 +217,7 @@ export default function Community() {
     }
   }
   const visible = posts
-    .filter((p) => category === "전체" || p.category === category)
+    .filter((p) => matchesFeedCategory(p, category, luxuryCategory))
     .sort((a, b) => compareFeedPosts(a, b, sort));
   async function openDetail(id: string) {
     if (openingPost) return;
@@ -227,37 +241,47 @@ export default function Community() {
           currentPage="community"
           loggedIn={!!viewer}
           busy={busy}
-          accountLabel={viewer ? "My Page" : undefined}
           onAccount={() => router.push(viewer ? "/account" : "/login")}
         />
         <main className={styles.main}>
-          <h1 className={styles.pageTitle}>살말 투표 커뮤니티</h1>
+          <h1 className={styles.pageTitle}>살까 말까, 함께 골라요</h1>
+          <p className={styles.pageDescription}>
+            고민 중인 상품을 올리고, 다른 사람들의 의견을 들어보세요.
+          </p>
           <div className={styles.toolbar}>
             <CategoryFilter
-              categories={categories}
-              value={category}
-              onChange={(c) => filter(c, sort)}
+              categories={
+                category === "명품" ? luxuryFilterOptions : categories
+              }
+              value={luxuryCategory ?? category}
+              onChange={(c) => {
+                if (c === "이전") filter("전체", sort);
+                else if (category === "명품")
+                  filter("명품", sort, parseLuxuryCategory(c));
+                else filter(parseFeedCategory(c), sort);
+              }}
             />
             <div className={styles.sort}>
               <SortMenu
                 value={sort}
-                onChange={(value) => filter(category, value)}
+                onChange={(value) =>
+                  filter(category, parseFeedSort(value), luxuryCategory)
+                }
               />
             </div>
+            <button
+              className={`${styles.primary} ${styles.writeButton}`}
+              onClick={write}
+            >
+              살말 고민 올리기
+            </button>
           </div>
-          <div className={styles.feedTop}>
-            <p>
-              <strong>
-                {category === "전체" ? "지금, 모두의 고민" : `${category} 고민`}
-              </strong>{" "}
-              <span>{visible.length}</span>
+          {!loading && !error && (
+            <p className={styles.feedStatus} role="status">
+              {luxuryCategory ? `${category} ${luxuryCategory}` : category} 고민{" "}
+              {visible.length}개
             </p>
-            <div className={styles.feedActions}>
-              <button className={styles.primary} onClick={write}>
-                살말 고민 올리기
-              </button>
-            </div>
-          </div>
+          )}
 
           {error && (
             <div role="alert" className={styles.error}>
@@ -279,10 +303,14 @@ export default function Community() {
             <div className={styles.grid}>
               {visible.map((p, i) => (
                 <ProductCardLayout
+                  feed
+                  bodyMeasurements={p.bodyProfile}
                   key={p.id}
                   author={p.nickname}
                   product={{ ...p.product, price: p.product.price || null }}
-                  image={<ProductImage post={p} eager={i < 4} />}
+                  image={
+                    <ProductImage post={p} eager={i < 4} showBrand={false} />
+                  }
                   actions={
                     <SaveHeart
                       name={p.product.name}
@@ -307,23 +335,8 @@ export default function Community() {
                     </button>
                   }
                   category={p.category}
-                  tags={p.tags}
                   tagDetails={
-                    <>
-                      {Object.entries(p.bodyProfile).map(([key, value]) => (
-                        <span key={key}>
-                          #{value}
-                          {key === "height_cm"
-                            ? "cm"
-                            : key === "weight_kg"
-                              ? "kg"
-                              : key === "age"
-                                ? "세"
-                                : ""}
-                        </span>
-                      ))}
-                      {p.visibility !== "PUBLIC" && <span>나만 보기</span>}
-                    </>
+                    p.visibility !== "PUBLIC" ? <span>나만 보기</span> : null
                   }
                 >
                   <VoteButtons
@@ -337,54 +350,6 @@ export default function Community() {
             </div>
           )}
         </main>
-        {detail && (
-          <Modal
-            title="살말 고민"
-            close={closeDetail}
-            actions={
-              <>
-                <ShareButton key={detail.id} post={detail} />
-                <PostOwnerMenu
-                  key={`owner-${detail.id}`}
-                  isOwner={detail.authorId === viewer?.id}
-                  edit={() => {
-                    setForm({ url: detail.product.url, post: detail });
-                    setDetail(null);
-                  }}
-                  remove={() => {
-                    setRemove(detail);
-                    setDetail(null);
-                  }}
-                />
-              </>
-            }
-          >
-            <p className={styles.eyebrow}>{detail.nickname}</p>
-            <h3>{detail.product.name}</h3>
-            <p>{detail.concern}</p>
-            <ProductCardTags category={detail.category} tags={detail.tags} />
-            <a
-              href={detail.product.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              쇼핑몰에서 상품 보기
-            </a>
-            <VoteButtons
-              post={detail}
-              loggedIn={!!viewer}
-              login={() => {
-                setDetail(null);
-                router.push("/login");
-              }}
-              update={update}
-            />
-            <Discussion
-              key={detail.id}
-              target={{ kind: "community", postId: detail.id }}
-            />
-          </Modal>
-        )}
         {remove && (
           <Modal title="고민을 삭제할까요?" close={() => setRemove(null)}>
             <p>삭제한 게시글은 피드에서 사라집니다.</p>
@@ -398,6 +363,27 @@ export default function Community() {
           </Modal>
         )}
       </div>
+      {detail && (
+        <PostDetail
+          key={detail.id}
+          post={detail}
+          viewer={viewer}
+          onClose={closeDetail}
+          onEdit={() => {
+            setForm({ url: detail.product.url, post: detail });
+            setDetail(null);
+          }}
+          onRemove={() => {
+            setRemove(detail);
+            setDetail(null);
+          }}
+          onLogin={() => {
+            setDetail(null);
+            router.push("/login");
+          }}
+          onUpdate={update}
+        />
+      )}
       {form && (
         <PostForm
           post={form.post}

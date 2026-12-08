@@ -5,12 +5,15 @@ const state = vi.hoisted(() => ({
   file: "",
   activity: "",
   mtime: 1,
+  configMtime: 1,
 }));
 vi.mock("node:fs", () => ({
   existsSync: () => true,
   readFileSync: (path: string) =>
     path.endsWith("activity.json") ? state.activity : state.file,
-  statSync: () => ({ mtimeMs: state.mtime }),
+  statSync: (path: string) => ({
+    mtimeMs: path.endsWith("activity.json") ? state.mtime : state.configMtime,
+  }),
   writeFileSync: vi.fn(),
   renameSync: vi.fn(),
 }));
@@ -38,6 +41,7 @@ beforeEach(() => {
   vi.stubEnv("BUYORNOT_LOCAL_TEST_LOGIN", "true");
   state.host = "localhost:3000";
   state.token = "";
+  state.configMtime++;
   state.file = JSON.stringify({
     secret: "fixture-key",
     accounts: [
@@ -50,6 +54,40 @@ beforeEach(() => {
       },
     ],
   });
+});
+
+it("refreshes a cached profile list after adding a local creator", async () => {
+  const { createSeed } = await import("../../app/(creator)/_server/seed");
+  state.activity = JSON.stringify(createSeed());
+  state.mtime++;
+  const cached = localTestDatabase();
+  const config = JSON.parse(state.file);
+  config.accounts.push({
+    id: "new-creator",
+    aliases: ["크리에이터 별칭"],
+    nickname: "크리에이터 테스트",
+    role: "CREATOR",
+    salt: "salt",
+    hash: passwordHash("fixture-pass", "salt"),
+  });
+  state.file = JSON.stringify(config);
+  state.configMtime++;
+
+  expect(cached.profiles.some(({ id }) => id === "new-creator")).toBe(false);
+  expect(await loginLocalTest("크리에이터 별칭", "wrong")).toBe(false);
+  expect(await loginLocalTest("크리에이터 별칭", "fixture-pass")).toBe(true);
+  expect(await localTestProfile()).toMatchObject({
+    id: "new-creator",
+    role: "CREATOR",
+  });
+  expect(await loginLocalTest("new-creator", "fixture-pass")).toBe(true);
+  expect(await localTestProfile()).toMatchObject({
+    id: "new-creator",
+    role: "CREATOR",
+  });
+  expect(
+    localTestDatabase().creators.find(({ id }) => id === "seoa")?.ownerId,
+  ).toBe("new-creator");
 });
 afterEach(() => vi.unstubAllEnvs());
 it("disables local login and cookies in production even when configured", async () => {

@@ -27,6 +27,17 @@ describe("홈과 커뮤니티 연결", () => {
     expect(html).not.toContain("살말 투표 커뮤니티");
   });
 
+  it("경험 목록은 01번이 선택된 상태로 시작한다", () => {
+    const html = renderToStaticMarkup(createElement(Home));
+    const list = html.match(/<ol\b[\s\S]*?<\/ol>/)?.[0];
+    expect(list?.match(/aria-pressed="(?:true|false)"/g)).toEqual([
+      'aria-pressed="true"',
+      'aria-pressed="false"',
+      'aria-pressed="false"',
+      'aria-pressed="false"',
+    ]);
+  });
+
   it("홈의 Login은 큐레이션과 같은 공통 로그인 페이지로 연결된다", () => {
     const html = renderToStaticMarkup(createElement(Home));
     expect(html).toMatch(/<a\b(?=[^>]*href="\/login")[^>]*>로그인<\/a>/);

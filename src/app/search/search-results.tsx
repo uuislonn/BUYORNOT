@@ -126,18 +126,21 @@ export function SearchResults({
               const href = `/community?post=${encodeURIComponent(p.id)}`;
               return (
                 <ProductCardLayout
+                  feed
+                  bodyMeasurements={p.bodyProfile}
                   key={p.id}
                   author={p.nickname}
                   authorHref={href}
                   product={{ ...p.product, price: p.product.price || null }}
-                  image={<ProductImage post={p} eager={i < 4} />}
+                  image={
+                    <ProductImage post={p} eager={i < 4} showBrand={false} />
+                  }
                   concern={
                     <Link className={community.cardConcern} href={href}>
                       {p.concern}
                     </Link>
                   }
                   category={p.category}
-                  tags={p.tags}
                 >
                   <VoteButtons
                     post={p}

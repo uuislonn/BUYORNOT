@@ -2,7 +2,6 @@
 /* eslint-disable @next/next/no-img-element -- Figma's local decorative images and replaceable content slots. */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { loadCommunity } from "../community/actions";
 import { SiteHeader } from "../../components/site-header";
 import { RotaryDial } from "./rotary-dial";
@@ -27,9 +26,8 @@ function ImageSlot({
   );
 }
 export default function Home() {
-  const router = useRouter();
   const [loggedIn, setLoggedIn] = useState(false);
-  const [activeExperience, setActiveExperience] = useState(1);
+  const [activeExperience, setActiveExperience] = useState(0);
   const home = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let active = true;
@@ -83,12 +81,7 @@ export default function Home() {
   }, []);
   return (
     <div ref={home} className={styles.home}>
-      <SiteHeader
-        currentPage="home"
-        loggedIn={loggedIn}
-        accountLabel={loggedIn ? "My Page" : undefined}
-        onAccount={() => router.push(loggedIn ? "/account" : "/login")}
-      />
+      <SiteHeader currentPage="home" loggedIn={loggedIn} />
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
           <div className={styles.heroCopy}>
@@ -168,6 +161,13 @@ export default function Home() {
                   <button
                     type="button"
                     aria-pressed={activeExperience === index}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType === "mouse")
+                        setActiveExperience(index);
+                    }}
+                    onPointerLeave={(event) => {
+                      if (event.pointerType === "mouse") setActiveExperience(0);
+                    }}
                     onClick={() => setActiveExperience(index)}
                   >
                     <span>{String(index + 1).padStart(2, "0")}</span>
@@ -184,7 +184,7 @@ export default function Home() {
           </div>
         </section>
 
-        <div className={styles.panorama} data-reveal>
+        <div className={styles.panorama}>
           <ImageSlot src={homeImages.panorama} />
         </div>
 
@@ -194,9 +194,7 @@ export default function Home() {
           aria-labelledby="features-title"
         >
           <header className={styles.featureHeading} data-reveal>
-            <h2 id="features-title">
-              <sup>03</sup>고민을 나누고, 취향을 발견하는 방법
-            </h2>
+            <h2 id="features-title">고민을 나누고, 취향을 발견하는 방법</h2>
             <p>
               구매가 망설여질 때도, 새로운 발견이 필요할 때도.
               <br />
@@ -225,7 +223,10 @@ export default function Home() {
         </section>
 
         <section className={styles.visit} aria-label="BUY OR NOT 시작하기">
-          <div className={styles.visitPanel} data-reveal>
+          <div
+            className={`${styles.visitPanel} ${styles.communityPanel}`}
+            data-reveal
+          >
             <p className={styles.visitEyebrow}>Community</p>
             <h2>
               살까 말까,
@@ -236,7 +237,10 @@ export default function Home() {
               피드 구경하기 <span aria-hidden="true">↗</span>
             </Link>
           </div>
-          <div className={styles.visitPanel} data-reveal>
+          <div
+            className={`${styles.visitPanel} ${styles.curationPanel}`}
+            data-reveal
+          >
             <p className={styles.visitEyebrow}>Curation Room</p>
             <h2>
               좋아하는

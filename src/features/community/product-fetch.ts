@@ -209,7 +209,18 @@ export async function fetchProductHtml(
       throw new Error(
         "상품 상세 페이지를 불러오지 못했습니다. 링크를 확인해 주세요.",
       );
-    url = validate(new URL(page.location, url).href);
+    const destination = validate(new URL(page.location, url).href);
+    if (
+      url.hostname === "musinsa.onelink.me" &&
+      destination.hostname === "www.musinsa.com" &&
+      /^\/products\/\d+\/?$/.test(destination.pathname)
+    ) {
+      // Fetch the domestic product page without the app's tracking parameters.
+      destination.hostname = "m.musinsa.com";
+      destination.pathname = destination.pathname.replace(/\/$/, "");
+      destination.search = "";
+    }
+    url = destination;
   }
   throw new Error(
     "상품 링크의 이동이 너무 많습니다. 최종 상품 상세 주소를 입력해 주세요.",

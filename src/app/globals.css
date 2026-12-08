@@ -1,5 +1,6 @@
 :root {
   --page-gutter: 7.6%;
+  font-family: "Noto Sans KR", Arial, sans-serif;
 }
 @media (max-width: 767px) {
   :root {
@@ -13,8 +14,15 @@ body {
   margin: 0;
   background: #f4f5f1;
   color: #1c3027;
-  font-family: Arial, "Noto Sans KR", sans-serif;
   line-height: 1.7;
+}
+button,
+input,
+optgroup,
+select,
+textarea,
+::file-selector-button {
+  font-family: inherit;
 }
 main {
   max-width: 800px;

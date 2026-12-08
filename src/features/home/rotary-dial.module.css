@@ -129,6 +129,9 @@
   outline-offset: 4px;
 }
 @media (max-width: 767px) {
+  .dial {
+    width: 148cqh;
+  }
   .centerActions {
     padding: 12px;
     gap: 6px;

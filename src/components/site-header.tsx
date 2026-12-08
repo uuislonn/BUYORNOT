@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { HomeSiteHeader } from "./home-site-header";
 import styles from "./site-header.module.css";
 
 type Page = "home" | "community" | "creators" | "account";
@@ -11,7 +10,6 @@ interface SiteHeaderProps {
   onAccount?: () => void;
   loggedIn?: boolean;
   busy?: boolean;
-  accountLabel?: string;
   accountName?: string;
   accountAvatar?: string;
 }
@@ -82,20 +80,7 @@ function NavIcon({ name }: { name: string }) {
     </svg>
   );
 }
-export function SiteHeader(props: SiteHeaderProps) {
-  if (props.currentPage === "home" && props.onAccount) {
-    return (
-      <HomeSiteHeader
-        {...props}
-        currentPage="home"
-        onAccount={props.onAccount}
-      />
-    );
-  }
-  return <SharedSiteHeader {...props} />;
-}
-
-function SharedSiteHeader({
+export function SiteHeader({
   currentPage,
   onAccount,
   loggedIn = false,

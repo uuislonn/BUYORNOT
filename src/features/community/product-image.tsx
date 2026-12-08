@@ -7,9 +7,11 @@ import { brandSampleUrl, readBrandColor, type BrandColor } from "./brand-color";
 export function ProductImage({
   post,
   eager,
+  showBrand = true,
 }: {
   post: FeedPost;
   eager: boolean;
+  showBrand?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   const [brandColor, setBrandColor] = useState<BrandColor>("#fff");
@@ -31,6 +33,7 @@ export function ProductImage({
           referrerPolicy="no-referrer"
           loading={eager ? "eager" : "lazy"}
           onLoad={(event) => {
+            if (!showBrand) return;
             const displayed = event.currentTarget;
             const sample = new Image();
             sample.crossOrigin = "anonymous";
@@ -51,7 +54,7 @@ export function ProductImage({
             setFailed(true);
           }}
         />
-        {brand}
+        {showBrand && brand}
       </>
     );
   const bag = post.category === "잡화" || post.category === "명품";
@@ -185,7 +188,6 @@ export function ProductImage({
                   x="200"
                   y="251"
                   textAnchor="middle"
-                  fontFamily="serif"
                   fontSize="11"
                   fill="#3b3d33"
                 >
@@ -231,7 +233,7 @@ export function ProductImage({
         </svg>
         <span className={styles.fallbackLabel}>SAMPLE IMAGE · 상품 예시</span>
       </div>
-      {brand}
+      {showBrand && brand}
     </>
   );
 }
