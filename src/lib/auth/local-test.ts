@@ -16,8 +16,10 @@ import {
 } from "./local-test-crypto";
 const COOKIE = "buyornot-local-test";
 const folder = () => join(process.cwd(), ".local-test-accounts");
+const configPath = () => join(folder(), "local-logins.json");
 type Account = {
   id: string;
+  aliases?: string[];
   nickname: string;
   role: Profile["role"];
   salt: string;
@@ -28,12 +30,12 @@ export function localTestEnabled() {
   return (
     process.env.NODE_ENV === "development" &&
     process.env.BUYORNOT_LOCAL_TEST_LOGIN === "true" &&
-    existsSync(join(folder(), "local-logins.json"))
+    existsSync(configPath())
   );
 }
 function config(): Config {
   if (!localTestEnabled()) throw new Error("LOCAL_TEST_DISABLED");
-  return JSON.parse(readFileSync(join(folder(), "local-logins.json"), "utf8"));
+  return JSON.parse(readFileSync(configPath(), "utf8"));
 }
 async function localHost() {
   const host = (await headers()).get("host") ?? "";
@@ -46,6 +48,12 @@ export async function localTestProfile(): Promise<Profile | null> {
   const cfg = config();
   const id = sessionIdentity(token, cfg.secret, Date.now());
   const account = cfg.accounts.find((a) => a.id === id);
+  if (account?.role === "CREATOR")
+    return (
+      localTestDatabase().profiles.find(
+        (profile) => profile.id === account.id,
+      ) ?? null
+    );
   return account
     ? {
         id: account.id,
@@ -59,28 +67,52 @@ export async function localTestProfile(): Promise<Profile | null> {
 const root = globalThis as typeof globalThis & {
   buyornotLocalTestDb?: Database;
   buyornotLocalTestMtime?: number | null;
+  buyornotLocalTestConfigMtime?: number;
 };
 export function localTestDatabase() {
   if (!localTestEnabled()) throw new Error("LOCAL_TEST_DISABLED");
   const path = join(folder(), "activity.json");
   const mtime = existsSync(path) ? statSync(path).mtimeMs : null;
-  if (!root.buyornotLocalTestDb || root.buyornotLocalTestMtime !== mtime) {
+  const configMtime = statSync(configPath()).mtimeMs;
+  if (
+    !root.buyornotLocalTestDb ||
+    root.buyornotLocalTestMtime !== mtime ||
+    root.buyornotLocalTestConfigMtime !== configMtime
+  ) {
     const db: Database = existsSync(path)
       ? JSON.parse(readFileSync(path, "utf8"))
       : createSeed();
+    const source = createSeed();
+    const soal = source.creators.find((room) => room.id === "seoa")!;
+    const soalOwner = source.profiles.find(
+      (profile) => profile.id === soal.ownerId,
+    )!;
     for (const a of config().accounts) {
+      const previous = db.profiles.find((profile) => profile.id === a.id);
       db.profiles = db.profiles.filter((p) => p.id !== a.id);
       db.profiles.push({
         id: a.id,
-        nickname: a.nickname,
+        nickname:
+          a.role === "CREATOR"
+            ? previous?.nickname && previous.nickname !== "크리에이터 테스트"
+              ? previous.nickname
+              : soalOwner.nickname
+            : a.nickname,
         role: a.role,
-        avatar: "",
+        avatar:
+          a.role === "CREATOR"
+            ? previous?.avatar || soalOwner.avatar
+            : (previous?.avatar ?? ""),
         verified: false,
       });
-      if (a.role === "CREATOR") db.creators[0].ownerId = a.id;
+      if (a.role === "CREATOR") {
+        const room = db.creators.find((room) => room.id === "seoa");
+        if (room) room.ownerId = a.id;
+      }
     }
     root.buyornotLocalTestDb = db;
     root.buyornotLocalTestMtime = mtime;
+    root.buyornotLocalTestConfigMtime = configMtime;
   }
   return root.buyornotLocalTestDb;
 }
@@ -105,13 +137,16 @@ export async function localTestSession() {
   };
 }
 const attempts = new Map<string, { count: number; until: number }>();
-export async function loginLocalTest(id: string, password: string) {
+export async function loginLocalTest(identifier: string, password: string) {
   if (!localTestEnabled() || !(await localHost())) return false;
+  const cfg = config();
+  const account =
+    cfg.accounts.find((a) => a.id === identifier) ??
+    cfg.accounts.find((a) => a.aliases?.includes(identifier));
+  const id = account?.id ?? identifier;
   const now = Date.now();
   const old = attempts.get(id);
   if (old && old.until > now && old.count >= 10) return false;
-  const cfg = config();
-  const account = cfg.accounts.find((a) => a.id === id);
   if (!account || !checkPassword(password, account.salt, account.hash)) {
     if (attempts.size > 200) attempts.clear();
     attempts.set(id, {

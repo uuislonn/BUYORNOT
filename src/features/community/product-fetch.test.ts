@@ -13,22 +13,29 @@ function transport(): ProductTransport {
   };
 }
 describe("상품 조회 SSRF 방어", () => {
-  it("무신사 앱 공유 링크를 실제 상품 페이지까지 따라간다", async () => {
+  it("무신사 앱 공유 링크를 추적 매개변수 없는 모바일 상품 페이지로 연결한다", async () => {
     const client = transport();
     vi.mocked(client.readPage)
       .mockResolvedValueOnce({
         status: 302,
-        location: "https://www.musinsa.com/products/7421561",
+        location:
+          "https://www.musinsa.com/products/7186176?af_force_deeplink=true&shortlink=xr6eklqx",
         html: "",
       })
       .mockResolvedValueOnce({ status: 200, html: "actual product" });
     const page = await fetchProductHtml(
-      "https://musinsa.onelink.me/ANAQ/3pobkz5i",
+      "https://musinsa.onelink.me/ANAQ/xr6eklqx",
       client,
     );
-    expect(page.url.href).toBe("https://www.musinsa.com/products/7421561");
+    expect(page.url.href).toBe("https://m.musinsa.com/products/7186176");
     expect(page.html).toBe("actual product");
-    expect(client.lookupAll).toHaveBeenCalledTimes(2);
+    expect(client.lookupAll).toHaveBeenNthCalledWith(2, "m.musinsa.com");
+    expect(client.readPage).toHaveBeenNthCalledWith(
+      2,
+      new URL("https://m.musinsa.com/products/7186176"),
+      { address: "1.1.1.1", family: 4 },
+      expect.any(Number),
+    );
   });
   it("29CM 공유 링크도 상품 페이지로 연결한다", async () => {
     const client = transport();

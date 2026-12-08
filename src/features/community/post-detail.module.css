@@ -1,0 +1,143 @@
+dialog.detailDialog {
+  --detail-padding: 24px;
+  --detail-divider: #e8e8ed;
+  width: min(960px, calc(100vw - 32px));
+  padding: 0;
+}
+
+.detailDialog > header {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  right: var(--detail-padding);
+  margin: 0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.detailDialog > header h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detailDialog .product > a:focus-visible {
+  outline-offset: -4px;
+}
+
+.productInfo {
+  padding: 16px var(--detail-padding) var(--detail-padding);
+  overflow-wrap: anywhere;
+}
+
+.detailDialog .productInfo h3 {
+  margin: 4px 0;
+  line-height: 1.35;
+}
+
+.detailDialog .productInfo > p {
+  color: #64646e;
+  margin-bottom: 8px !important;
+}
+
+.voting {
+  padding-top: 8px;
+}
+
+.voting button {
+  min-height: 40px;
+  border: 0;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--detail-padding);
+  border-left: 1px solid var(--detail-divider);
+  overflow-wrap: anywhere;
+}
+
+.detailDialog .comments > section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.detailDialog .comments h3 {
+  margin: 0 0 8px;
+  padding-inline-end: 140px;
+  line-height: 1.35;
+}
+
+.comments ul {
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 0 12px;
+}
+
+.detailDialog .comments section > :is(a, form) {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--detail-divider);
+}
+
+.detailDialog .comments section > a {
+  font-weight: 600;
+}
+
+@media (min-width: 681px) {
+  dialog.detailDialog {
+    overflow: hidden;
+  }
+
+  .columns {
+    height: min(740px, 88dvh - 2px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .product {
+    display: grid;
+    grid-template-rows: minmax(160px, 1fr) auto;
+    overflow-y: auto;
+  }
+
+  .product > a {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .product > a > img {
+    object-position: center 22%;
+  }
+}
+
+@media (max-width: 680px) {
+  dialog.detailDialog {
+    --detail-padding: 16px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comments {
+    border-top: 1px solid var(--detail-divider);
+    border-left: 0;
+  }
+
+  .detailDialog .comments h3 {
+    padding-inline-end: 0;
+  }
+}

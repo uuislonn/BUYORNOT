@@ -2,6 +2,43 @@ import { describe, expect, it } from "vitest";
 import { CommunityStore } from "./store";
 import { validateProductUrl } from "./product";
 import { categories, type PostInput, type Product } from "./types";
+import {
+  luxuryFilterOptions,
+  matchesFeedCategory,
+  parseFeedCategory,
+  parseLuxuryCategory,
+} from "./feed-category";
+
+describe("명품 카테고리", () => {
+  it("이전 버튼과 명품의 세부 품목을 기존 순서로 제공한다", () => {
+    expect(luxuryFilterOptions).toEqual([
+      "이전",
+      "의류",
+      "뷰티",
+      "신발",
+      "잡화",
+      "명품",
+    ]);
+    expect(parseFeedCategory("이전")).toBe("전체");
+    expect(parseLuxuryCategory("명품")).toBeNull();
+  });
+
+  it.each([
+    ["의류", "후리스 점퍼"],
+    ["뷰티", "오 드 퍼퓸 향수"],
+    ["신발", "하이탑 스니커즈"],
+    ["잡화", "슬림 카드 홀더"],
+  ] as const)("명품 필터는 %s 중 명품 게시글만 표시한다", (item, name) => {
+    const product = { ...productFixture, name };
+    const luxury = { category: "명품" as const, product };
+    const regular = { category: item, product };
+    expect(matchesFeedCategory(luxury, "명품", item)).toBe(true);
+    expect(matchesFeedCategory(regular, "명품", item)).toBe(false);
+    expect(matchesFeedCategory(luxury, "명품", null)).toBe(true);
+    expect(matchesFeedCategory(luxury, item, null)).toBe(false);
+    expect(matchesFeedCategory(regular, "전체", null)).toBe(true);
+  });
+});
 const productFixture: Product = {
   url: "https://www.musinsa.com/products/1",
   domain: "www.musinsa.com",
